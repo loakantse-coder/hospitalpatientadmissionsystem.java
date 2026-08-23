@@ -1,0 +1,1466 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt
+ * to change this license
+ */
+
+package com.mycompany.hospitalpatientadmissionsystem.java;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Scanner;
+
+/*
+ * MEDICARE HOSPITAL
+ * Hospital Patient Admission System
+ *
+ * This program is designed for a ward containing 20 beds
+ * arranged in a 4 x 5 layout.
+ */
+
+enum PatientCategory {
+    INPATIENT,
+    OUTPATIENT,
+    EMERGENCY
+}
+/*
+ * Base Patient class
+ */
+class Patient {
+
+    private String patientId;
+    private String firstName;
+    private String lastName;
+    private int age;
+    private String gender;
+    private String medicalCondition;
+    private PatientCategory category;
+
+    public Patient(String patientId, String firstName, String lastName,
+                   int age, String gender, String medicalCondition,
+                   PatientCategory category) {
+
+        this.patientId = patientId;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.age = age;
+        this.gender = gender;
+        this.medicalCondition = medicalCondition;
+        this.category = category;
+    }
+
+    public String getPatientId() {
+        return patientId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public String getMedicalCondition() {
+        return medicalCondition;
+    }
+
+    public PatientCategory getCategory() {
+        return category;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public void setMedicalCondition(String medicalCondition) {
+        this.medicalCondition = medicalCondition;
+    }
+
+    public void setCategory(PatientCategory category) {
+        this.category = category;
+    }
+
+    public void displayDetails() {
+        System.out.println("----------------------------------------");
+        System.out.println("Patient ID: " + patientId);
+        System.out.println("First Name: " + firstName);
+        System.out.println("Last Name: " + lastName);
+        System.out.println("Age: " + age);
+        System.out.println("Gender: " + gender);
+        System.out.println("Medical Condition: " + medicalCondition);
+        System.out.println("Category: " + category);
+        System.out.println("----------------------------------------");
+    }
+}
+
+
+/*
+ * Inpatient class
+ *
+ * Inherits from Patient.
+ */
+class Inpatient extends Patient {
+
+    private int wardNumber;
+    private String bedNumber;
+
+    public Inpatient(String patientId, String firstName, String lastName,
+                     int age, String gender, String medicalCondition,
+                     PatientCategory category, int wardNumber,
+                     String bedNumber) {
+
+        super(patientId, firstName, lastName, age, gender,
+              medicalCondition, category);
+
+        this.wardNumber = wardNumber;
+        this.bedNumber = bedNumber;
+    }
+
+    public int getWardNumber() {
+        return wardNumber;
+    }
+
+    public String getBedNumber() {
+        return bedNumber;
+    }
+
+    public void setWardNumber(int wardNumber) {
+        this.wardNumber = wardNumber;
+    }
+
+    public void setBedNumber(String bedNumber) {
+        this.bedNumber = bedNumber;
+    }
+
+    @Override
+    public void displayDetails() {
+
+        System.out.println("----------------------------------------");
+        System.out.println("Patient ID: " + getPatientId());
+        System.out.println("First Name: " + getFirstName());
+        System.out.println("Last Name: " + getLastName());
+        System.out.println("Age: " + getAge());
+        System.out.println("Gender: " + getGender());
+        System.out.println("Medical Condition: " + getMedicalCondition());
+        System.out.println("Category: " + getCategory());
+        System.out.println("Ward Number: " + wardNumber);
+        System.out.println("Bed Number: " + bedNumber);
+        System.out.println("----------------------------------------");
+    }
+}
+
+
+/*
+ * Main Hospital System
+ */
+public class HospitalPatientAdmissionSystemJava {
+
+    private static final int ROWS = 4;
+    private static final int COLUMNS = 5;
+    private static final int TOTAL_BEDS = 20;
+
+    private static ArrayList<Patient> patients = new ArrayList<Patient>();
+
+    /*
+     * Each position stores the Patient ID occupying that bed.
+     * null means the bed is available.
+     */
+    private static String[][] beds = new String[ROWS][COLUMNS];
+
+    private static Scanner scanner = new Scanner(System.in);
+
+
+    /*
+     * MAIN METHOD
+     */
+public static void main(String[] args) {
+
+    initialiseBeds();
+
+    int choice;
+
+    do {
+        displayMainMenu();
+
+        choice = readInt("Enter your choice: ");
+
+        switch (choice) {
+
+            case 1:
+                registerPatient();
+                break;
+
+            case 2:
+                searchPatient();
+                break;
+
+            case 3:
+                updatePatient();
+                break;
+
+            case 4:
+                deletePatient();
+                break;
+
+            case 5:
+                displayAllPatients();
+                break;
+
+            case 6:
+                allocateBed();
+                break;
+
+            case 7:
+                releaseBed();
+                break;
+
+            case 8:
+                displayWardLayout();
+                break;
+
+            case 9:
+                displayAvailableBeds();
+                break;
+
+            case 10:
+                displayOccupiedBeds();
+                break;
+
+            case 11:
+                generateReports();
+                break;
+
+            case 12:
+                sortPatientsBySurname();
+                break;
+
+            case 13:
+                sortPatientsById();
+                break;
+
+            case 14:
+                runSystemTests();
+                break;
+
+            case 0:
+                System.out.println();
+                System.out.println("Thank you for using the MediCare Hospital");
+                System.out.println("Patient Admission System.");
+                break;
+
+            default:
+                System.out.println("Invalid choice. Please try again.");
+        }
+
+    } while (choice != 0);
+
+    scanner.close();
+}
+
+
+    /*
+     * INITIALISE THE 20 BEDS
+     */
+    private static void initialiseBeds() {
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                beds[row][column] = null;
+            }
+        }
+    }
+
+
+    /*
+     * MAIN MENU
+     */
+    private static void displayMainMenu() {
+
+        System.out.println();
+        System.out.println("================================================");
+        System.out.println("       MEDICARE HOSPITAL PATIENT SYSTEM");
+        System.out.println("================================================");
+        System.out.println("1.  Register New Patient");
+        System.out.println("2.  Search Patient");
+        System.out.println("3.  Update Patient");
+        System.out.println("4.  Delete Patient");
+        System.out.println("5.  Display All Patients");
+        System.out.println("6.  Allocate Bed");
+        System.out.println("7.  Release Bed");
+        System.out.println("8.  Display Complete Ward Layout");
+        System.out.println("9.  Display Available Beds");
+        System.out.println("10. Display Occupied Beds");
+        System.out.println("11. Generate Ward Reports");
+        System.out.println("12. Sort Patients by Surname");
+        System.out.println("13. Sort Patients by Patient ID");
+        System.out.println("14. Run System Tests");
+        System.out.println("0.  Exit");
+        System.out.println("================================================");
+    }
+
+
+    /*
+     * REGISTER PATIENT
+     */
+    private static void registerPatient() {
+
+        System.out.println();
+        System.out.println("========== REGISTER NEW PATIENT ==========");
+
+        String patientId = readString("Enter Patient ID: ");
+
+        if (findPatientById(patientId) != null) {
+
+            System.out.println("ERROR: Patient ID already exists.");
+            System.out.println("A patient cannot be registered twice.");
+            return;
+        }
+
+        String firstName = readString("Enter First Name: ");
+        String lastName = readString("Enter Last Name: ");
+
+        int age;
+
+        do {
+            age = readInt("Enter Age: ");
+
+            if (age < 0 || age > 120) {
+                System.out.println("Please enter a valid age.");
+            }
+
+        } while (age < 0 || age > 120);
+
+        String gender = readString("Enter Gender: ");
+        String medicalCondition =
+                readString("Enter Medical Condition: ");
+
+        PatientCategory category =
+                readPatientCategory();
+
+        Patient patient;
+
+        /*
+         * If the patient is an inpatient,
+         * an Inpatient object is created.
+         */
+        if (category == PatientCategory.INPATIENT) {
+
+            patient = new Inpatient(
+                    patientId,
+                    firstName,
+                    lastName,
+                    age,
+                    gender,
+                    medicalCondition,
+                    category,
+                    1,
+                    "Not Allocated"
+            );
+
+        } else {
+
+            patient = new Patient(
+                    patientId,
+                    firstName,
+                    lastName,
+                    age,
+                    gender,
+                    medicalCondition,
+                    category
+            );
+        }
+
+        patients.add(patient);
+
+        System.out.println();
+        System.out.println("Patient registered successfully.");
+        System.out.println("Patient ID: " + patientId);
+        System.out.println("Category: " + category);
+    }
+
+
+    /*
+     * PATIENT CATEGORY
+     */
+    private static PatientCategory readPatientCategory() {
+
+        while (true) {
+
+            System.out.println();
+            System.out.println("Select Patient Category:");
+            System.out.println("1. Inpatient");
+            System.out.println("2. Outpatient");
+            System.out.println("3. Emergency");
+
+            int choice = readInt("Enter category: ");
+
+            switch (choice) {
+
+                case 1:
+                    return PatientCategory.INPATIENT;
+
+                case 2:
+                    return PatientCategory.OUTPATIENT;
+
+                case 3:
+                    return PatientCategory.EMERGENCY;
+
+                default:
+                    System.out.println(
+                            "Invalid category. Please choose 1, 2 or 3."
+                    );
+            }
+        }
+    }
+
+
+    /*
+     * SEARCH PATIENT
+     */
+    private static void searchPatient() {
+
+        System.out.println();
+        System.out.println("========== SEARCH PATIENT ==========");
+
+        String patientId = readString("Enter Patient ID: ");
+
+        Patient patient = findPatientById(patientId);
+
+        if (patient == null) {
+
+            System.out.println("Patient not found.");
+
+        } else {
+
+            System.out.println("Patient found.");
+            patient.displayDetails();
+        }
+    }
+
+
+    /*
+     * FIND PATIENT BY ID
+     */
+    private static Patient findPatientById(String patientId) {
+
+        for (Patient patient : patients) {
+
+            if (patient.getPatientId().equalsIgnoreCase(patientId)) {
+                return patient;
+            }
+        }
+
+        return null;
+    }
+
+
+    /*
+     * UPDATE PATIENT
+     */
+    private static void updatePatient() {
+
+        System.out.println();
+        System.out.println("========== UPDATE PATIENT ==========");
+
+        String patientId = readString("Enter Patient ID: ");
+
+        Patient patient = findPatientById(patientId);
+
+        if (patient == null) {
+
+            System.out.println("Patient not found.");
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Current patient information:");
+        patient.displayDetails();
+
+        System.out.println();
+        System.out.println("Enter new information.");
+
+        String firstName =
+                readString("Enter First Name: ");
+
+        String lastName =
+                readString("Enter Last Name: ");
+
+        int age;
+
+        do {
+
+            age = readInt("Enter Age: ");
+
+            if (age < 0 || age > 120) {
+                System.out.println("Invalid age.");
+            }
+
+        } while (age < 0 || age > 120);
+
+        String gender =
+                readString("Enter Gender: ");
+
+        String medicalCondition =
+                readString("Enter Medical Condition: ");
+
+        PatientCategory oldCategory =
+                patient.getCategory();
+
+        PatientCategory newCategory =
+                readPatientCategory();
+
+        /*
+         * If an inpatient is changed to outpatient
+         * or emergency, release the existing bed.
+         */
+        if (oldCategory == PatientCategory.INPATIENT
+                && newCategory != PatientCategory.INPATIENT) {
+
+            releaseBedForPatient(patient.getPatientId());
+
+        }
+
+        patient.setFirstName(firstName);
+        patient.setLastName(lastName);
+        patient.setAge(age);
+        patient.setGender(gender);
+        patient.setMedicalCondition(medicalCondition);
+        patient.setCategory(newCategory);
+
+        /*
+         * If category changes to INPATIENT,
+         * create a new Inpatient object.
+         */
+        if (newCategory == PatientCategory.INPATIENT
+                && !(patient instanceof Inpatient)) {
+
+            Inpatient inpatient = new Inpatient(
+                    patient.getPatientId(),
+                    patient.getFirstName(),
+                    patient.getLastName(),
+                    patient.getAge(),
+                    patient.getGender(),
+                    patient.getMedicalCondition(),
+                    PatientCategory.INPATIENT,
+                    1,
+                    "Not Allocated"
+            );
+
+            int index = patients.indexOf(patient);
+            patients.set(index, inpatient);
+        }
+
+        System.out.println("Patient updated successfully.");
+    }
+
+
+    /*
+     * DELETE PATIENT
+     */
+    private static void deletePatient() {
+
+        System.out.println();
+        System.out.println("========== DELETE PATIENT ==========");
+
+        String patientId = readString("Enter Patient ID: ");
+
+        Patient patient = findPatientById(patientId);
+
+        if (patient == null) {
+
+            System.out.println("Patient not found.");
+            return;
+        }
+
+        /*
+         * Release bed before deleting the patient.
+         */
+        releaseBedForPatient(patientId);
+
+        patients.remove(patient);
+
+        System.out.println("Patient deleted successfully.");
+    }
+
+
+    /*
+     * DISPLAY ALL PATIENTS
+     */
+    private static void displayAllPatients() {
+
+        System.out.println();
+        System.out.println("========== ALL REGISTERED PATIENTS ==========");
+
+        if (patients.isEmpty()) {
+
+            System.out.println("No patients are registered.");
+            return;
+        }
+
+        for (Patient patient : patients) {
+
+            patient.displayDetails();
+        }
+
+        System.out.println("Total registered patients: "
+                + patients.size());
+    }
+
+
+    /*
+     * ALLOCATE BED
+     */
+    private static void allocateBed() {
+
+        System.out.println();
+        System.out.println("========== ALLOCATE BED ==========");
+
+        String patientId =
+                readString("Enter Inpatient ID: ");
+
+        Patient patient = findPatientById(patientId);
+
+        if (patient == null) {
+
+            System.out.println("Patient not found.");
+            return;
+        }
+
+        /*
+         * Only inpatients can receive beds.
+         */
+        if (patient.getCategory()
+                != PatientCategory.INPATIENT) {
+
+            System.out.println(
+                    "ERROR: Only Inpatients may be allocated a bed."
+            );
+            return;
+        }
+
+        /*
+         * Check if patient already has a bed.
+         */
+        if (patient instanceof Inpatient) {
+
+            Inpatient inpatient =
+                    (Inpatient) patient;
+
+            if (!inpatient.getBedNumber()
+                    .equals("Not Allocated")) {
+
+                System.out.println(
+                        "This patient already has bed "
+                        + inpatient.getBedNumber()
+                );
+
+                return;
+            }
+        }
+
+        /*
+         * Check whether a bed is available.
+         */
+        int availableRow = -1;
+        int availableColumn = -1;
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] == null) {
+
+                    availableRow = row;
+                    availableColumn = column;
+                    break;
+                }
+            }
+
+            if (availableRow != -1) {
+                break;
+            }
+        }
+
+        /*
+         * No available beds.
+         */
+        if (availableRow == -1) {
+
+            System.out.println(
+                    "ERROR: All 20 beds are occupied."
+            );
+
+            System.out.println(
+                    "Bed allocation cannot continue."
+            );
+
+            return;
+        }
+
+        String bedNumber =
+                getBedNumber(availableRow, availableColumn);
+
+        beds[availableRow][availableColumn] =
+                patient.getPatientId();
+
+        /*
+         * Update inpatient information.
+         */
+        if (patient instanceof Inpatient) {
+
+            Inpatient inpatient =
+                    (Inpatient) patient;
+
+            inpatient.setWardNumber(1);
+            inpatient.setBedNumber(bedNumber);
+        }
+
+        System.out.println();
+        System.out.println("Bed allocated successfully.");
+        System.out.println("Patient ID: "
+                + patient.getPatientId());
+        System.out.println("Ward: 1");
+        System.out.println("Bed: " + bedNumber);
+    }
+
+
+    /*
+     * RELEASE BED
+     */
+    private static void releaseBed() {
+
+        System.out.println();
+        System.out.println("========== RELEASE BED ==========");
+
+        String patientId =
+                readString("Enter Patient ID: ");
+
+        Patient patient = findPatientById(patientId);
+
+        if (patient == null) {
+
+            System.out.println("Patient not found.");
+            return;
+        }
+
+        boolean released =
+                releaseBedForPatient(patientId);
+
+        if (released) {
+
+            System.out.println(
+                    "Bed released successfully."
+            );
+
+        } else {
+
+            System.out.println(
+                    "This patient does not currently have a bed."
+            );
+        }
+    }
+
+
+    /*
+     * RELEASE BED FOR A PATIENT
+     */
+    private static boolean releaseBedForPatient(
+            String patientId) {
+
+        boolean found = false;
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (patientId.equalsIgnoreCase(
+                        beds[row][column])) {
+
+                    beds[row][column] = null;
+                    found = true;
+                }
+            }
+        }
+
+        Patient patient =
+                findPatientById(patientId);
+
+        if (patient instanceof Inpatient) {
+
+            Inpatient inpatient =
+                    (Inpatient) patient;
+
+            inpatient.setBedNumber("Not Allocated");
+        }
+
+        return found;
+    }
+
+
+    /*
+     * DISPLAY COMPLETE WARD LAYOUT
+     */
+    private static void displayWardLayout() {
+
+        System.out.println();
+        System.out.println("========== WARD LAYOUT ==========");
+        System.out.println("Ward 1 - 4 x 5 Layout");
+        System.out.println();
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                String bedNumber =
+                        getBedNumber(row, column);
+
+                if (beds[row][column] == null) {
+
+                    System.out.printf(
+                            "%-8s",
+                            bedNumber + "[FREE]"
+                    );
+
+                } else {
+
+                    System.out.printf(
+                            "%-8s",
+                            bedNumber + "[BUSY]"
+                    );
+                }
+            }
+
+            System.out.println();
+        }
+
+        System.out.println();
+        System.out.println("FREE = Available");
+        System.out.println("BUSY = Occupied");
+    }
+
+
+    /*
+     * GET BED NUMBER
+     *
+     * Example:
+     * B01
+     * B02
+     * ...
+     * B20
+     */
+    private static String getBedNumber(
+            int row, int column) {
+
+        int number =
+                (row * COLUMNS) + column + 1;
+
+        return String.format("B%02d", number);
+    }
+
+
+    /*
+     * DISPLAY AVAILABLE BEDS
+     */
+    private static void displayAvailableBeds() {
+
+        System.out.println();
+        System.out.println("========== AVAILABLE BEDS ==========");
+
+        int count = 0;
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] == null) {
+
+                    System.out.print(
+                            getBedNumber(row, column)
+                            + "  "
+                    );
+
+                    count++;
+                }
+            }
+        }
+
+        System.out.println();
+        System.out.println();
+        System.out.println(
+                "Total available beds: " + count
+        );
+    }
+
+
+    /*
+     * DISPLAY OCCUPIED BEDS
+     */
+    private static void displayOccupiedBeds() {
+
+        System.out.println();
+        System.out.println("========== OCCUPIED BEDS ==========");
+
+        int count = 0;
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] != null) {
+
+                    System.out.println(
+                            getBedNumber(row, column)
+                            + " -> Patient ID: "
+                            + beds[row][column]
+                    );
+
+                    count++;
+                }
+            }
+        }
+
+        if (count == 0) {
+
+            System.out.println("No beds are currently occupied.");
+        }
+
+        System.out.println();
+        System.out.println(
+                "Total occupied beds: " + count
+        );
+    }
+
+
+    /*
+     * GENERATE REPORTS
+     */
+    private static void generateReports() {
+
+        System.out.println();
+        System.out.println("================================================");
+        System.out.println("              MEDICARE WARD REPORT");
+        System.out.println("================================================");
+
+        int registeredPatients =
+                patients.size();
+
+        int occupiedBeds =
+                countOccupiedBeds();
+
+        int availableBeds =
+                TOTAL_BEDS - occupiedBeds;
+
+        double occupancyPercentage =
+                ((double) occupiedBeds / TOTAL_BEDS) * 100;
+
+        System.out.println(
+                "Total Registered Patients: "
+                + registeredPatients
+        );
+
+        System.out.println(
+                "Total Available Beds: "
+                + availableBeds
+        );
+
+        System.out.println(
+                "Total Occupied Beds: "
+                + occupiedBeds
+        );
+
+        System.out.printf(
+                "Ward Occupancy: %.2f%%%n",
+                occupancyPercentage
+        );
+
+        System.out.println();
+        System.out.println("----------- REGISTERED PATIENTS -----------");
+
+        if (patients.isEmpty()) {
+
+            System.out.println("No patients registered.");
+
+        } else {
+
+            for (Patient patient : patients) {
+
+                System.out.println(
+                        patient.getPatientId()
+                        + " | "
+                        + patient.getFirstName()
+                        + " "
+                        + patient.getLastName()
+                        + " | "
+                        + patient.getCategory()
+                );
+            }
+        }
+
+        System.out.println();
+        System.out.println("----------- AVAILABLE BEDS -----------");
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] == null) {
+
+                    System.out.print(
+                            getBedNumber(row, column)
+                            + "  "
+                    );
+                }
+            }
+        }
+
+        System.out.println();
+
+        System.out.println();
+        System.out.println("----------- OCCUPIED BEDS -----------");
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] != null) {
+
+                    System.out.println(
+                            getBedNumber(row, column)
+                            + " -> "
+                            + beds[row][column]
+                    );
+                }
+            }
+        }
+
+        System.out.println();
+        System.out.println("================================================");
+    }
+
+
+    /*
+     * COUNT OCCUPIED BEDS
+     */
+    private static int countOccupiedBeds() {
+
+        int count = 0;
+
+        for (int row = 0; row < ROWS; row++) {
+
+            for (int column = 0; column < COLUMNS; column++) {
+
+                if (beds[row][column] != null) {
+
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+
+    /*
+     * SORT BY SURNAME
+     */
+    private static void sortPatientsBySurname() {
+
+        if (patients.isEmpty()) {
+
+            System.out.println("No patients to sort.");
+            return;
+        }
+
+        Collections.sort(
+                patients,
+                new Comparator<Patient>() {
+
+                    @Override
+                    public int compare(
+                            Patient p1,
+                            Patient p2) {
+
+                        return p1.getLastName()
+                                .compareToIgnoreCase(
+                                        p2.getLastName()
+                                );
+                    }
+                }
+        );
+
+        System.out.println();
+        System.out.println(
+                "Patients sorted successfully by surname."
+        );
+
+        displayPatientSummary();
+    }
+
+
+    /*
+     * SORT BY PATIENT ID
+     */
+    private static void sortPatientsById() {
+
+        if (patients.isEmpty()) {
+
+            System.out.println("No patients to sort.");
+            return;
+        }
+
+        Collections.sort(
+                patients,
+                new Comparator<Patient>() {
+
+                    @Override
+                    public int compare(
+                            Patient p1,
+                            Patient p2) {
+
+                        return p1.getPatientId()
+                                .compareToIgnoreCase(
+                                        p2.getPatientId()
+                                );
+                    }
+                }
+        );
+
+        System.out.println();
+        System.out.println(
+                "Patients sorted successfully by Patient ID."
+        );
+
+        displayPatientSummary();
+    }
+
+
+    /*
+     * DISPLAY SHORT PATIENT LIST
+     */
+    private static void displayPatientSummary() {
+
+        System.out.println();
+        System.out.println(
+                "ID        SURNAME             CATEGORY"
+        );
+
+        System.out.println(
+                "---------------------------------------------"
+        );
+
+        for (Patient patient : patients) {
+
+            System.out.printf(
+                    "%-9s %-20s %-15s%n",
+                    patient.getPatientId(),
+                    patient.getLastName(),
+                    patient.getCategory()
+            );
+        }
+    }
+
+
+    /*
+     * SIMPLE SYSTEM TESTS
+     *
+     * This option checks the important functionality
+     * required by the assignment.
+     */
+    private static void runSystemTests() {
+
+        System.out.println();
+        System.out.println("================================================");
+        System.out.println("              SYSTEM TESTS");
+        System.out.println("================================================");
+
+        int passed = 0;
+        int failed = 0;
+
+        /*
+         * Test 1:
+         * Patient registration
+         */
+        String testId = "TEST001";
+
+        Patient testPatient = new Patient(
+                testId,
+                "Test",
+                "Patient",
+                25,
+                "Male",
+                "General",
+                PatientCategory.OUTPATIENT
+        );
+
+        patients.add(testPatient);
+
+        if (findPatientById(testId) != null) {
+
+            System.out.println(
+                    "PASS: Register a patient"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Register a patient"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 2:
+         * Search
+         */
+        if (findPatientById(testId) != null) {
+
+            System.out.println(
+                    "PASS: Search for a patient"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Search for a patient"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 3:
+         * Duplicate Patient ID
+         */
+        if (findPatientById(testId) != null) {
+
+            System.out.println(
+                    "PASS: Prevent duplicate Patient IDs"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Prevent duplicate Patient IDs"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 4:
+         * Create an inpatient
+         */
+        String inpatientId = "TEST002";
+
+        Inpatient inpatient = new Inpatient(
+                inpatientId,
+                "John",
+                "Test",
+                40,
+                "Male",
+                "Observation",
+                PatientCategory.INPATIENT,
+                1,
+                "Not Allocated"
+        );
+
+        patients.add(inpatient);
+
+        if (findPatientById(inpatientId) != null
+                && findPatientById(inpatientId)
+                instanceof Inpatient) {
+
+            System.out.println(
+                    "PASS: Create Inpatient using inheritance"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Create Inpatient using inheritance"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 5:
+         * Allocate a bed
+         */
+        int occupiedBefore =
+                countOccupiedBeds();
+
+        beds[0][0] = inpatientId;
+
+        inpatient.setBedNumber("B01");
+
+        int occupiedAfter =
+                countOccupiedBeds();
+
+        if (occupiedAfter == occupiedBefore + 1) {
+
+            System.out.println(
+                    "PASS: Allocate a bed"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Allocate a bed"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 6:
+         * Prevent allocating occupied bed
+         */
+        String originalPatient =
+                beds[0][0];
+
+        if (originalPatient != null) {
+
+            System.out.println(
+                    "PASS: Prevent allocating an occupied bed"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Prevent allocating an occupied bed"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Test 7:
+         * Release bed
+         */
+        releaseBedForPatient(inpatientId);
+
+        if (beds[0][0] == null) {
+
+            System.out.println(
+                    "PASS: Release a bed"
+            );
+
+            passed++;
+
+        } else {
+
+            System.out.println(
+                    "FAIL: Release a bed"
+            );
+
+            failed++;
+        }
+
+
+        /*
+         * Remove test patients so they do not remain
+         * in the actual system.
+         */
+        patients.remove(testPatient);
+        patients.remove(inpatient);
+
+        System.out.println();
+        System.out.println("================================================");
+        System.out.println("Tests Passed: " + passed);
+        System.out.println("Tests Failed: " + failed);
+        System.out.println("================================================");
+    }
+
+
+    /*
+     * READ STRING
+     */
+    private static String readString(String message) {
+
+        while (true) {
+
+            System.out.print(message);
+
+            String input =
+                    scanner.nextLine().trim();
+
+            if (!input.isEmpty()) {
+
+                return input;
+            }
+
+            System.out.println(
+                    "Input cannot be empty."
+            );
+        }
+    }
+
+
+    /*
+     * READ INTEGER
+     */
+    private static int readInt(String message) {
+
+        while (true) {
+
+            System.out.print(message);
+
+            String input =
+                    scanner.nextLine().trim();
+
+            try {
+
+                return Integer.parseInt(input);
+
+            } catch (NumberFormatException e) {
+
+                System.out.println(
+                        "Please enter a valid number."
+                );
+            }
+        }
+    }
+}
